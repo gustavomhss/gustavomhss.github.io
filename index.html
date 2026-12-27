@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gustavo Schneiter — AI Systems Engineer</title>
-<meta name="description" content="Gustavo Schneiter: open-source AI systems engineer. Omni (Rust process runtime), Relay (agent acceptance gates), HuGR Lean (context compression), Atlas (deterministic code knowledge), Maestro (agent orchestration). Hiring for AI systems / startup / product engineer roles.">
+<meta name="description" content="Gustavo Schneiter: open-source AI systems engineer. Fabric (Rust process/terminal runtime, formerly Omni), Relay (agent acceptance gates), HuGR Lean (context compression), Atlas (deterministic code knowledge), Maestro (agent orchestration). Hiring for AI systems / startup / product engineer roles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -156,13 +156,14 @@ body{margin:0} img{max-width:100%}
     <div class="contact">
       <a href="https://github.com/gustavomhss/hugr-orchestra">github.com/gustavomhss/hugr-orchestra</a>
       <a href="https://www.linkedin.com/in/gustavo-schneiter">linkedin.com/in/gustavo-schneiter</a>
+      <a href="https://humangr.com">humangr.com</a>
       <a href="mailto:helmold9@gmail.com">helmold9@gmail.com</a>
     </div>
   </header>
 
   <nav class="toc" aria-label="Sections">
     <a href="#results">Results</a>
-    <a href="#omni">Omni</a>
+    <a href="#omni">Fabric</a>
     <a href="#relay">Relay</a>
     <a href="#lean">Lean</a>
     <a href="#atlas">Atlas</a>
@@ -174,9 +175,9 @@ body{margin:0} img{max-width:100%}
   <section id="results">
     <h2>Results at a glance</h2>
     <ul class="items">
-      <li class="item"><div class="k">Omni (Rust runtime)</div><div class="v"><p>36k Rust lines, 4 crates, 271 tests, 45 JSON conformance scenarios — green Linux / macOS / Windows. Kernel-level process containment, host-death cleanup via pidfd / kqueue / process handle, own PTY layer. Published as the runtime for Orchestra's spawner, shell tool, MCP stdio servers and Windows sandbox.</p></div></li>
+      <li class="item"><div class="k">Fabric (Rust runtime, formerly Omni)</div><div class="v"><p>36k Rust lines, 4 crates, 271 tests, 45 JSON conformance scenarios — green Linux / macOS / Windows. Kernel-level process containment, host-death cleanup via pidfd / kqueue / process handle, own PTY layer. Published as the runtime for Orchestra's spawner, shell tool, MCP stdio servers and Windows sandbox.</p></div></li>
       <li class="item"><div class="k">Relay (agent gate)</div><div class="v"><p>Ordered work-package plans with per-control retry budgets, regression checks at every stop, and a JSONL HMAC-SHA256 ledger. Escalation to a human when the budget spends or a blocked claim repeats; release never waives a control. 12k lines of Solid/TypeScript UI, 30 HTTP routes, Playwright end-to-end specs.</p></div></li>
-      <li class="item"><div class="k">HuGR Lean (context compression)</div><div class="v"><p>Local, deterministic filter reducing agent-loop input <b>−47.9%</b> (95% CI −60.0% to −30.1%) with no model calls, no network, no loss of failure blocks. Published on npm as <code>hugr-lean</code> (3 releases up to 0.4.0); 23k test lines, ~950 cases, 2,715 fixtures. Runs after execution on shell, read, fetch, glob and grep results.</p></div></li>
+      <li class="item"><div class="k">HuGR Lean (context compression)</div><div class="v"><p>Local, deterministic filter reducing agent-loop input <b>−47.9%</b> (95% CI −60.0% to −30.1%) with no model calls, no network, no loss of failure blocks. Published on npm as <code>hugr-lean</code> (releases up to 0.16.2; 4,100+ npm downloads in 2026); 23k test lines, ~950 cases, 2,715 fixtures. Runs after execution on shell, read, fetch, glob and grep results.</p></div></li>
       <li class="item"><div class="k">Atlas (deterministic knowledge)</div><div class="v"><p>Structural index from SCIP dumps, BLAKE3 Merkle tree, dependency-axis blast radius. 0 false admissions across 23,702 planted mutations; 163/163 recall against a <code>tsc</code> oracle. 49k source lines, 89k test lines, 706 requirements, 1,075 scenarios, 13 architecture guards in CI.</p></div></li>
       <li class="item"><div class="k">Maestro &amp; specialists</div><div class="v"><p>Governed routing: admission → plan revision → context → validation → cold review → owner approval → authorization → execution → result decision. 29 Orchestra-specific agent tools, 26-capability planning arsenal, 19 shipped skills. Deny-by-default profiles; review seats have no shell or edit; execution seats cannot push or release.</p></div></li>
       <li class="item"><div class="k">Evidence</div><div class="v"><p>A real Cassandra 5.0.5 instance in CI; 21 pinned codegen/check engines executed on linux-arm64 and darwin-arm64; AppContainer sandbox through Omni; 6 skills and 68 references for the backend specialist; 231 dependency edges resolved vs 129 from madge.</p></div></li>
@@ -184,7 +185,7 @@ body{margin:0} img{max-width:100%}
   </section>
 
   <section id="omni">
-    <h2>Omni · process and terminal runtime (Rust)</h2>
+    <h2>Fabric · process and terminal runtime (Rust) — formerly Omni</h2>
     <p>Runs processes and terminals from TypeScript with the same tested behaviour on Windows, macOS and Linux. Never uses a shell; stops the whole process tree; never hangs on terminal exit.</p>
     <p class="src"><span class="tag">Source</span><a href="https://github.com/gustavomhss/hugr-orchestra/tree/dev/native/omni">native/omni</a><a href="https://github.com/gustavomhss/hugr-orchestra/tree/dev/native/omni/crates">crates</a><a href="https://github.com/gustavomhss/hugr-orchestra/blob/dev/native/omni/docs/protocol.md">protocol.md</a><a href="https://github.com/gustavomhss/hugr-orchestra/blob/dev/native/omni/docs/acceptance.md">acceptance.md</a><a href="https://github.com/gustavomhss/hugr-orchestra/tree/dev/native/omni/conformance">conformance</a><a href="https://github.com/gustavomhss/hugr-orchestra/blob/dev/packages/core/src/omni.ts">core/src/omni.ts</a></p>
     <ul class="items" style="margin-top:12px">
@@ -217,8 +218,8 @@ body{margin:0} img{max-width:100%}
       <li class="item"><div class="k">Lossless pass</div><div class="v"><p>Strips ANSI/OSC escapes and CR overwrites; collapses identical line runs; folds line-number prefixes; keeps exact-preserving views for grep/glob/directory listings.</p></div></li>
       <li class="item"><div class="k">Summaries &amp; budget</div><div class="v"><p>Shell above 4 KiB: ~1.5 KiB head + tail with omitted markers; failure blocks kept regardless of budget on nonzero/unknown exit. Reads and web fetches above 8 KiB cut at a line boundary with continuation offset.</p></div></li>
       <li class="item"><div class="k">Recall &amp; safety</div><div class="v"><p>Every summary ends with a recall id; original in a 64 MiB per-project store (7-day retention). <code>lean_recall</code> returns byte-exact. No summary without stored original; output never larger than input; errors fail open.</p></div></li>
-      <li class="item"><div class="k">Evidence</div><div class="v"><p>Live A/B, 8 pinned real-repo tasks, protocol fixed before run: <b>−47.9% input size</b> (95% CI −60.0% to −30.1%), task success 11/12 in both arms. Offline replay on 343,045 real tool calls (1.6 GB): <b>−41.3%</b> bytes; shell −58.3%, read −36.7%, fetch −60.8%.</p></div></li>
-      <li class="item"><div class="k">Scale</div><div class="v"><p>6.6k TypeScript source lines, 23k test lines (~950 cases), 2,715 fixtures, CI on Linux / macOS / Windows, 3 releases to 0.4.0.</p></div></li>
+      <li class="item"><div class="k">Evidence</div><div class="v"><p>Live A/B, 8 pinned real-repo tasks, protocol fixed before run: <b>−47.9% input size</b> (95% CI −60.0% to −30.1%), task success 11/12 in both arms. Offline replay on 343,045 real tool calls (1.6 GB): <b>−41.3%</b> bytes; shell −58.3%, read −36.7%, fetch −60.8%.</p><p>Mechanical example: one 2.03M-token GitHub Actions log reduces to 3,291 tokens (99.8%), original always byte-recoverable.</p></div></li>
+      <li class="item"><div class="k">Scale</div><div class="v"><p>6.6k TypeScript source lines, 23k test lines (~950 cases), 2,715 fixtures, CI on Linux / macOS / Windows, releases to 0.16.2, 4,100+ npm downloads in 2026.</p></div></li>
     </ul>
   </section>
 
@@ -326,7 +327,7 @@ body{margin:0} img{max-width:100%}
     </ul>
   </section>
 </article>
-<p class="foot">© Gustavo Schneiter · HuGR Orchestra is MIT-licensed · Hiring for AI systems / startup / product-engineer roles · <a href="mailto:helmold9@gmail.com">helmold9@gmail.com</a> · <a href="https://github.com/gustavomhss/hugr-orchestra">github</a> · <a href="https://www.linkedin.com/in/gustavo-schneiter">linkedin</a></p>
+<p class="foot">© Gustavo Schneiter · HuGR Orchestra is MIT-licensed · Hiring for AI systems / startup / product-engineer roles · <a href="https://humangr.com">humangr.com</a> · <a href="mailto:helmold9@gmail.com">helmold9@gmail.com</a> · <a href="https://github.com/gustavomhss/hugr-orchestra">github</a> · <a href="https://www.linkedin.com/in/gustavo-schneiter">linkedin</a></p>
 </main>
 </body>
 </html>

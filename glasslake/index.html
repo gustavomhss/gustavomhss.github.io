@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Relay for SAP Process Discovery | Gustavo Schneiter</title>
+<meta property="og:title" content="Relay for SAP Process Discovery | Gustavo Schneiter">
+<meta property="og:description" content="An interactive example of how to trace and verify an agent’s work at each step of SAP process discovery.">
+<meta property="og:url" content="https://gustavomhss.github.io/glasslake/">
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#fafbf9; color:#344453; font:15px/1.5 Menlo,Consolas,monospace }
+  main { max-width:800px; margin:auto; padding:38px 24px 70px }
+  h1 { color:#152e40; font-size:19px; letter-spacing:.035em; margin:0 }
+  p,ul { font:15px/1.5 system-ui,sans-serif; margin:0 }
+  header p { margin:5px 0 20px; color:#536476 }
+  summary { list-style:none; display:flex; align-items:baseline; gap:10px; cursor:pointer; padding:5px 9px; border-radius:5px }
+  summary::-webkit-details-marker { display:none }
+  summary:hover, .step[open]>summary { background:#edf2f1 }
+  summary:focus-visible { outline:2px solid #08675e }
+  summary::after { content:'+'; margin-left:auto; color:#54706e }
+  [open]>summary::after { content:'−' }
+  .stage>summary { color:#08675e; font-weight:bold }
+  .stage { padding-bottom:12px }
+  .stage,.step { position:relative; padding-left:23px }
+  .stage::before,.step::before { content:''; position:absolute; left:5px; top:0; width:16px; height:16px; border:solid #afc2c0; border-width:0 0 1px 1px }
+  details:not(:last-child)::after { content:''; position:absolute; left:5px; top:16px; bottom:0; border-left:1px solid #afc2c0 }
+  .step { margin-left:9px }
+  .contract>summary { color:#08675e; background:#edf5f1 }
+  .step:not(.contract):not(.gate) .panel { border-color:#718ba5 }
+  .gate>summary { color:#085f54; font-weight:600 }
+  .gate[open]>summary { background:#def1e9 }
+  .num { color:#637884; font-weight:400 }
+  .panel { border-left:2px solid #9bbdb5; margin:6px 0 14px 9px; padding:5px 14px 8px; background:white }
+  .panel p { padding:5px 0 9px; color:#235e56; font-size:14px }
+  ul { list-style:none; padding:0; color:#152e40 }
+  li { border-top:1px solid #edf1ef; padding:5px 0 }
+  @media(max-width:600px){ main{padding:24px 11px}body{font-size:13px}.stage,.step{padding-left:15px}.stage::before,.step::before{width:10px}.step{margin-left:1px}summary{gap:6px;padding:7px 5px}.panel{margin-left:0;padding:5px 10px}.panel p,ul{font-size:14px} }
+</style>
+<main>
+<header><h1>PROCESS DISCOVERY AGENT</h1>
+<p>After my conversation with Felipe, I kept coming back to one question: when users say they can’t rely on an agent’s work but struggle to explain why, where do we start?</p>
+<p>I’d start by tracing every attempt and setting deterministic rules for when work can advance. That way, we can follow a bad result back through the workflow to see where the error first appeared and which checks let it through.</p>
+<p>That’s the approach I’ve been exploring with <strong>Relay</strong>, an experimental runtime I built for coding agents. I used Glasslake’s public materials to illustrate how it might apply to SAP process discovery.</p>
+<p><strong>How would it work?</strong> The agent gets a goal and a set of checks for each step. If a check fails, Relay tells the agent what failed so it can revise its work. If retries run out, Relay escalates.</p>
+<p><strong>Who checks the work?</strong> Each stage and substate can combine self-review by the same model, review by another model, a specialized decision model such as JEV, deterministic tests, and human review (human-in-the-loop). Relay enforces which checks must pass. A self-check can’t replace a required independent review or human sign-off.</p>
+<p><strong>Only PASS moves work forward.</strong> Each step has its own six axioms. The final gate checks the combined result against six separate stage axioms. Even if every step passes, the pieces still have to work together.</p>
+<p><strong>Every stage and substate is a checkpoint.</strong> Each PASS records the accepted output, its version and the evidence behind it. If step 3.6 fails, the agent can retry it from the last valid checkpoint. If an earlier input changes, the workflow rechecks affected results before advancing.</p>
+<p><strong>Telemetry at every stage and step.</strong> In this design, we link Relay’s record of checks, verdicts, retries and escalations to the model and tool calls for each attempt. That lets us compare first-pass rates, time and cost per accepted result, then trace a bottleneck to a specific check.</p>
+<p><strong>Example:</strong> If Stage 3 is slow, is the agent struggling to find the rule in step 3.5, or repeatedly missing an exception in 3.6? The trace tells us which attempts to inspect.</p></header>
+<div id="tree"></div>
+</main>
+<script>
+const labels = ['Completeness Criteria','Success Criteria','Invariants','Quality Standards','Evidence','Definition of Done'];
+// Each stage ends with an independent review of the combined output.
+const stages = [
+['Scope & Preparation',[
+"Define process boundaries and decision owners",
+"List required questions and expected sources",
+"Agree on acceptance criteria with the business owner",
+"Verify the discovery contract"]],
+['Source Acquisition',[
+"Match received sources to the expected inventory",
+"Check access, versions and integrity",
+"Index content and preserve links to the originals",
+"Verify required sources are usable and traceable"]],
+['Knowledge Extraction',[
+"Identify actors and responsibilities",
+"Identify business entities and attributes",
+"Identify activities, inputs and outputs",
+"Map transitions and triggers",
+"Extract business rules and conditions",
+"Link exceptions to the rules they qualify",
+"Identify dependencies and handoffs",
+"Link findings to sources and flag unanswered questions",
+"Check findings and gaps against the discovery scope"]],
+['Knowledge Reconciliation',[
+"Compare overlapping claims before merging duplicates",
+"Identify conflicts within the same scope and time period",
+"Determine which gaps and conflicts block modeling",
+"Obtain and record decisions on blocking issues",
+"Verify the agreed scope is ready to model"]],
+['Process Modeling',[
+"Build the process flow from reconciled findings",
+"Apply rules and exceptions to each decision point",
+"Trace model elements to dependencies and evidence",
+"Save a versioned candidate for independent review",
+"Check the assembled model for broken paths and links"]],
+['Independent Verification',[
+"Check coverage against the original discovery questions",
+"Compare claims and exceptions with primary sources",
+"Check for conflicting rules and invalid transitions",
+"Run scenarios against independently defined outcomes",
+"Verify the same revision passed all required checks"]],
+['Acceptance',[
+"Freeze the verified candidate and its evidence",
+"Obtain business approval for that exact version",
+"Confirm the release matches the approved version",
+"Verify release authorization"]]
+];
+
+function node(tag, text, cls) {
+  const el=document.createElement(tag);
+  if (text) el.textContent=text;
+  if (cls) el.className=cls;
+  return el;
+}
+const tree=document.getElementById('tree');
+function axioms(heading,review){
+  const panel=node('div',null,'panel');
+  panel.append(node('strong',heading),node('p',review));
+  const list=node('ul');
+  labels.forEach(label=>list.append(node('li',label)));
+  panel.append(list);
+  return panel;
+}
+stages.forEach(([title,steps],i)=>{
+  const stage=node('details',null,'stage');
+  stage.open=true;
+  stage.append(node('summary',`Stage ${i+1} — ${title}`));
+  const contract=node('details',null,'step contract');
+  contract.append(node('summary',`Stage ${i+1} axioms · Combined outcome`),
+    axioms(`Stage ${i+1} — ${title}`,`The final gate checks the combined output against these six stage-level axioms.`));
+  stage.append(contract);
+  steps.forEach((name,j)=>{
+    const gate=j===steps.length-1;
+    const step=node('details',null,gate?'step gate':'step');
+    const summary=node('summary');
+    const id=`${i+1}.${j+1}`;
+    summary.append(node('span',id,'num'),node('span',gate?`Stage gate · ${name}`:name));
+    const panel=axioms(`Substate ${id} axioms`,gate
+      ? `These six axioms govern the review itself. The gate also checks the combined result against the separate Stage ${i+1} axioms using the verification methods required for this stage.`
+      : `The checks for substate ${id} can combine model reviews, deterministic tests and human judgment. Relay requires every mandatory check to pass.`);
+    if (gate) {
+      const next=i===stages.length-1?'Publish the approved version':`Stage ${i+2} — ${stages[i+1][0]}`;
+      panel.append(node('p',`PASS → ${next}`));
+    }
+    step.append(summary,panel);
+    stage.append(step);
+  });
+  tree.append(stage);
+});
+tree.lastElementChild.append(node('p','Only a final PASS authorizes publication of the approved version.','panel'));
+</script>
+</html>
